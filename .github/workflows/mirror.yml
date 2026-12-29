@@ -25,4 +25,5 @@ jobs:
           git add content
           if git diff --cached --quiet; then echo "already up to date"; exit 0; fi
           git commit -m "Mirror songs and charts from reanim/content"
+          git pull --rebase origin main
           git push
