@@ -1,0 +1,28 @@
+name: mirror-songs
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/mirror.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy charts and songs from reanim content
+        run: |
+          set -e
+          git clone --depth 1 https://github.com/saifuddinabusofian-svg/reanim.git /tmp/reanim
+          mkdir -p content
+          if [ -d /tmp/reanim/content ]; then cp /tmp/reanim/content/* content/ 2>/dev/null || true; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content
+          if git diff --cached --quiet; then echo "already up to date"; exit 0; fi
+          git commit -m "Mirror songs and charts from reanim/content"
+          git push
